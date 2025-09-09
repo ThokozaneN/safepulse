@@ -19,6 +19,7 @@ const VoiceKeywordSOSInputSchema = z.object({
     .describe(
       "The audio data URI containing the user's voice input. It must include a MIME type and use Base64 encoding. Expected format: 'data:<mimetype>;base64,<encoded_data>'."
     ),
+  keyword: z.string().optional().default('help'),
 });
 export type VoiceKeywordSOSInput = z.infer<typeof VoiceKeywordSOSInputSchema>;
 
@@ -46,10 +47,10 @@ const voiceAnalysisPrompt = ai.definePrompt({
   output: {schema: VoiceKeywordSOSOutputSchema},
   prompt: `You are an AI assistant designed to analyze audio and determine if an SOS alert needs to be triggered.
 
-  Analyze the provided audio data for the presence of a distress keyword (\'help\' or \'police\') or any indication of distress in the user's voice tone or background audio content.
+  Analyze the provided audio data for the presence of a distress keyword (the keyword is '{{keyword}}') or any indication of distress in the user's voice tone or background audio content.
 
   Consider the following factors:
-  - Presence of the keyword:  If the keyword \'help\' or \'police\' is clearly spoken, it is a strong indicator of distress.
+  - Presence of the keyword:  If the keyword '{{keyword}}' is clearly spoken, it is a strong indicator of distress.
   - Tone of voice:  A panicked, fearful, or strained tone of voice suggests an emergency.
   - Background noise: Sounds of violence, shouting, or other alarming noises can indicate an emergency situation.
 

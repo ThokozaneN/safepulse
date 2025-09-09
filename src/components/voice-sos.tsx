@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useRef, type RefObject } from "react";
+import { useState, useRef, type RefObject, useEffect } from "react";
 import { Mic, StopCircle, Loader2, Info } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -17,6 +17,8 @@ import {
   voiceKeywordSOS,
   type VoiceKeywordSOSOutput,
 } from "@/ai/flows/voice-keyword-sos";
+import { useSettings } from "@/hooks/use-settings";
+import AlwaysOn from "./always-on";
 
 export default function VoiceSOS() {
   const [isRecording, setIsRecording] = useState(false);
@@ -26,6 +28,7 @@ export default function VoiceSOS() {
   const mediaRecorderRef: RefObject<MediaRecorder> = useRef(null);
   const audioChunksRef: RefObject<Blob[]> = useRef([]);
   const { toast } = useToast();
+  const { settings } = useSettings();
 
   const handleStartRecording = async () => {
     try {
@@ -52,6 +55,7 @@ export default function VoiceSOS() {
           try {
             const result = await voiceKeywordSOS({
               audioDataUri: base64Audio,
+              keyword: settings.keyword,
             });
             setAnalysisResult(result);
           } catch (error) {
@@ -96,32 +100,40 @@ export default function VoiceSOS() {
       handleStartRecording();
     }
   };
+  
+  if (settings.backgroundListening) {
+    return <AlwaysOn />;
+  }
+
 
   return (
     <>
-      <Button
-        variant="outline"
-        onClick={toggleRecording}
-        disabled={isProcessing}
-        className="w-full md:w-auto"
-      >
-        {isProcessing ? (
-          <>
-            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-            Analyzing...
-          </>
-        ) : isRecording ? (
-          <>
-            <StopCircle className="mr-2 h-4 w-4 text-destructive" />
-            Stop Recording
-          </>
-        ) : (
-          <>
-            <Mic className="mr-2 h-4 w-4" />
-            Use Voice Keyword SOS
-          </>
-        )}
-      </Button>
+      <div className="text-center">
+        <Button
+          variant="outline"
+          onClick={toggleRecording}
+          disabled={isProcessing}
+          className="w-full md:w-auto"
+        >
+          {isProcessing ? (
+            <>
+              <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+              Analyzing...
+            </>
+          ) : isRecording ? (
+            <>
+              <StopCircle className="mr-2 h-4 w-4 text-destructive" />
+              Stop Recording
+            </>
+          ) : (
+            <>
+              <Mic className="mr-2 h-4 w-4" />
+              Use Voice Keyword SOS
+            </>
+          )}
+        </Button>
+      </div>
+
 
       <AlertDialog
         open={!!analysisResult}

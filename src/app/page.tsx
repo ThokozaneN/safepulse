@@ -1,6 +1,7 @@
 import PageHeader from "@/components/page-header";
 import SOSPanel from "@/components/sos-panel";
 import FeatureGrid from "@/components/feature-grid";
+import VoiceSOS from "@/components/voice-sos";
 
 export default function Home() {
   return (
@@ -12,6 +13,7 @@ export default function Home() {
           <FeatureGrid />
         </div>
       </main>
+      <VoiceSOS />
     </div>
   );
 }
