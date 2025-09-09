@@ -1,3 +1,17 @@
+import PageHeader from "@/components/page-header";
+import SOSPanel from "@/components/sos-panel";
+import FeatureGrid from "@/components/feature-grid";
+
 export default function Home() {
-  return <></>;
+  return (
+    <div className="flex flex-col min-h-screen bg-background dark:bg-background">
+      <PageHeader />
+      <main className="flex-grow container mx-auto px-4 py-8">
+        <div className="max-w-md mx-auto space-y-8">
+          <SOSPanel />
+          <FeatureGrid />
+        </div>
+      </main>
+    </div>
+  );
 }
