@@ -2,11 +2,12 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { Loader2, MapPin, Copy, Check } from "lucide-react";
+import { Loader2, MapPin, Copy, Check, Share2 } from "lucide-react";
 import PageHeader from "@/components/page-header";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
+import { useContacts } from "@/hooks/use-contacts";
 
 interface Location {
   latitude: number;
@@ -20,6 +21,7 @@ export default function LiveLocationPage() {
   const [shareUrl, setShareUrl] = useState("");
   const [copied, setCopied] = useState(false);
   const { toast } = useToast();
+  const { contacts } = useContacts();
 
   useEffect(() => {
     if (!navigator.geolocation) {
@@ -62,6 +64,23 @@ export default function LiveLocationPage() {
       description: "You can now share your location link.",
     });
     setTimeout(() => setCopied(false), 2000);
+  };
+
+  const handleShareWithContacts = () => {
+    if (contacts.length === 0) {
+      toast({
+        variant: "destructive",
+        title: "No Emergency Contacts",
+        description: "Please add emergency contacts in the settings to use this feature.",
+      });
+      return;
+    }
+    // In a real app, this would trigger sending the shareUrl via SMS/email
+    // to the saved contacts. For this demo, we'll just show a notification.
+    toast({
+      title: "Location Shared!",
+      description: `Your location has been sent to your ${contacts.length} emergency contact(s).`,
+    });
   };
 
   return (
@@ -116,6 +135,12 @@ export default function LiveLocationPage() {
                         {copied ? <Check className="w-5 h-5 text-green-500" /> : <Copy className="w-5 h-5" />}
                       </Button>
                     </div>
+                  </div>
+                  <div className="pt-4 border-t">
+                    <Button onClick={handleShareWithContacts} className="w-full">
+                      <Share2 className="mr-2 h-4 w-4" />
+                      Share with Emergency Contacts
+                    </Button>
                   </div>
                 </div>
               )}

@@ -7,7 +7,7 @@ const features = [
     icon: Users,
     title: "Emergency Contacts",
     description: "Manage your trusted contacts.",
-    href: "#",
+    href: "/emergency-contacts",
   },
   {
     icon: Timer,

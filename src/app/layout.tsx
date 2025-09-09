@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Toaster } from "@/components/ui/toaster"
 import { SettingsProvider } from "@/hooks/use-settings";
+import { ContactsProvider } from "@/hooks/use-contacts";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -22,7 +23,9 @@ export default function RootLayout({
       </head>
       <body className="font-body antialiased">
         <SettingsProvider>
-          {children}
+          <ContactsProvider>
+            {children}
+          </ContactsProvider>
         </SettingsProvider>
         <Toaster />
       </body>
