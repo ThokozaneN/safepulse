@@ -17,23 +17,57 @@ import {
   voiceKeywordSOS,
   type VoiceKeywordSOSOutput,
 } from "@/ai/flows/voice-keyword-sos";
+import { sendSOSSMS } from "@/ai/flows/send-sos-sms";
 import { useSettings } from "@/hooks/use-settings";
+import { useContacts } from "@/hooks/use-contacts";
 import AlwaysOn from "./always-on";
 
 export default function VoiceSOS() {
   const [isRecording, setIsRecording] = useState(false);
   const [isProcessing, setIsProcessing] = useState(false);
+  const [isSendingSOS, setIsSendingSOS] = useState(false);
   const [analysisResult, setAnalysisResult] =
     useState<VoiceKeywordSOSOutput | null>(null);
   const mediaRecorderRef: RefObject<MediaRecorder> = useRef(null);
   const audioChunksRef: RefObject<Blob[]> = useRef([]);
   const { toast } = useToast();
   const { settings } = useSettings();
+  const { contacts } = useContacts();
   const [isClient, setIsClient] = useState(false);
 
   useEffect(() => {
     setIsClient(true);
   }, []);
+
+  const handleSOS = () => {
+    setIsSendingSOS(true);
+     if (contacts.length === 0) {
+      toast({
+        variant: "destructive",
+        title: "No Emergency Contacts",
+        description: "Please add contacts on the Emergency Contacts page.",
+      });
+       setIsSendingSOS(false);
+      return;
+    }
+    navigator.geolocation.getCurrentPosition(
+      async (position) => {
+        const { latitude, longitude } = position.coords;
+        const result = await sendSOSSMS({ contacts, location: { latitude, longitude } });
+        toast({ title: "SOS Alert Sent", description: result.message });
+        setIsSendingSOS(false);
+        setAnalysisResult(null); // Close dialog
+      },
+      async (error) => {
+        console.error("Error getting location:", error);
+        const result = await sendSOSSMS({ contacts, location: null });
+        toast({ title: "SOS Alert Sent", description: "Location not available, but alert sent." });
+        setIsSendingSOS(false);
+        setAnalysisResult(null); // Close dialog
+      },
+      { enableHighAccuracy: true }
+    );
+  }
 
   const handleStartRecording = async () => {
     try {
@@ -63,6 +97,9 @@ export default function VoiceSOS() {
               keyword: settings.keyword,
             });
             setAnalysisResult(result);
+            if (result.sosTriggered) {
+              handleSOS();
+            }
           } catch (error) {
             console.error("Error analyzing audio:", error);
             toast({
@@ -117,17 +154,17 @@ export default function VoiceSOS() {
 
   return (
     <>
-      <div className="text-center">
+      <div className="text-center p-4">
         <Button
           variant="outline"
           onClick={toggleRecording}
-          disabled={isProcessing}
+          disabled={isProcessing || isSendingSOS}
           className="w-full md:w-auto"
         >
-          {isProcessing ? (
+          {isProcessing || isSendingSOS ? (
             <>
               <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-              Analyzing...
+              {isSendingSOS ? "Sending SOS..." : "Analyzing..."}
             </>
           ) : isRecording ? (
             <>
@@ -146,7 +183,10 @@ export default function VoiceSOS() {
 
       <AlertDialog
         open={!!analysisResult}
-        onOpenChange={() => setAnalysisResult(null)}
+        onOpenChange={() => {
+            if (isSendingSOS) return;
+            setAnalysisResult(null)
+        }}
       >
         <AlertDialogContent>
           <AlertDialogHeader>
@@ -157,7 +197,7 @@ export default function VoiceSOS() {
             <AlertDialogDescription>
               {analysisResult?.sosTriggered ? (
                 <span className="font-bold text-destructive-foreground dark:text-destructive">
-                  SOS ALERT TRIGGERED!
+                  SOS ALERT TRIGGERED! Sending for help...
                 </span>
               ) : (
                 <span className="font-semibold text-foreground">
@@ -171,9 +211,16 @@ export default function VoiceSOS() {
             <p>{analysisResult?.reason}</p>
           </div>
           <AlertDialogFooter>
-            <AlertDialogAction onClick={() => setAnalysisResult(null)}>
-              Close
-            </AlertDialogAction>
+            {isSendingSOS ? (
+                <Button disabled>
+                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                    Sending...
+                </Button>
+            ) : (
+                <AlertDialogAction onClick={() => setAnalysisResult(null)}>
+                Close
+                </AlertDialogAction>
+            )}
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>

@@ -6,7 +6,9 @@ import {
   voiceKeywordSOS,
   type VoiceKeywordSOSOutput,
 } from "@/ai/flows/voice-keyword-sos";
+import { sendSOSSMS } from "@/ai/flows/send-sos-sms";
 import { useSettings } from "@/hooks/use-settings";
+import { useContacts } from "@/hooks/use-contacts";
 import { useToast } from "@/hooks/use-toast";
 import {
   AlertDialog,
@@ -17,18 +19,51 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import { Info, Mic, MicOff, AlertTriangle } from "lucide-react";
+import { Info, Mic, MicOff, AlertTriangle, Loader2 } from "lucide-react";
 
 export default function AlwaysOn() {
   const { settings } = useSettings();
+  const { contacts } = useContacts();
   const { toast } = useToast();
   const [isListening, setIsListening] = useState(false);
   const [analysisResult, setAnalysisResult] =
     useState<VoiceKeywordSOSOutput | null>(null);
   const [permissionDenied, setPermissionDenied] = useState(false);
+  const [isSendingSOS, setIsSendingSOS] = useState(false);
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
   const audioChunksRef = useRef<Blob[]>([]);
   const streamRef = useRef<MediaStream | null>(null);
+
+
+  const handleSOS = () => {
+    setIsSendingSOS(true);
+    if (contacts.length === 0) {
+      toast({
+        variant: "destructive",
+        title: "No Emergency Contacts",
+        description: "Please add contacts on the Emergency Contacts page.",
+      });
+       setIsSendingSOS(false);
+      return;
+    }
+    navigator.geolocation.getCurrentPosition(
+      async (position) => {
+        const { latitude, longitude } = position.coords;
+        const result = await sendSOSSMS({ contacts, location: { latitude, longitude } });
+        toast({ title: "SOS Alert Sent", description: result.message });
+        setIsSendingSOS(false);
+        setAnalysisResult(null); // Close dialog
+      },
+      async (error) => {
+        console.error("Error getting location:", error);
+        const result = await sendSOSSMS({ contacts, location: null });
+        toast({ title: "SOS Alert Sent", description: "Location not available, but alert sent." });
+        setIsSendingSOS(false);
+        setAnalysisResult(null); // Close dialog
+      },
+      { enableHighAccuracy: true }
+    );
+  }
 
   const processAudio = async () => {
     if (audioChunksRef.current.length === 0) return;
@@ -49,7 +84,8 @@ export default function AlwaysOn() {
         });
         if (result.sosTriggered) {
           setAnalysisResult(result);
-          stopListening();
+          stopListening(); // Stop listening to show the dialog
+          handleSOS();
         }
       } catch (error) {
         console.error("Error analyzing audio:", error);
@@ -148,6 +184,7 @@ export default function AlwaysOn() {
       <AlertDialog
         open={!!analysisResult}
         onOpenChange={() => {
+            if (isSendingSOS) return; // Prevent closing while sending
             setAnalysisResult(null);
             if (settings.backgroundListening) {
                 startListening();
@@ -163,7 +200,7 @@ export default function AlwaysOn() {
             <AlertDialogDescription>
               {analysisResult?.sosTriggered ? (
                 <span className="font-bold text-destructive">
-                  SOS ALERT TRIGGERED!
+                  SOS ALERT TRIGGERED! Sending for help...
                 </span>
               ) : (
                 <span className="font-semibold text-foreground">
@@ -177,14 +214,21 @@ export default function AlwaysOn() {
             <p>{analysisResult?.reason}</p>
           </div>
           <AlertDialogFooter>
-            <AlertDialogAction onClick={() => {
-                setAnalysisResult(null);
-                if (settings.backgroundListening) {
-                    startListening();
-                }
-            }}>
-              Close
-            </AlertDialogAction>
+            {isSendingSOS ? (
+                 <Button disabled>
+                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                    Sending...
+                </Button>
+            ) : (
+                 <AlertDialogAction onClick={() => {
+                    setAnalysisResult(null);
+                    if (settings.backgroundListening) {
+                        startListening();
+                    }
+                }}>
+                Close
+                </AlertDialogAction>
+            )}
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>

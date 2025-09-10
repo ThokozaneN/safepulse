@@ -5,14 +5,77 @@ import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { useSettings } from "@/hooks/use-settings";
+import { useContacts } from "@/hooks/use-contacts";
+import { sendSOSSMS } from "@/ai/flows/send-sos-sms";
+import { useToast } from "@/hooks/use-toast";
+import { Loader2 } from "lucide-react";
 
 export default function SOSPanel() {
   const { settings } = useSettings();
+  const { contacts } = useContacts();
+  const { toast } = useToast();
   const [isClient, setIsClient] = useState(false);
+  const [isSending, setIsSending] = useState(false);
 
   useEffect(() => {
     setIsClient(true);
   }, []);
+
+  const handleSOS = async () => {
+    if (contacts.length === 0) {
+      toast({
+        variant: "destructive",
+        title: "No Emergency Contacts",
+        description: "Please add contacts on the Emergency Contacts page.",
+      });
+      return;
+    }
+
+    setIsSending(true);
+
+    navigator.geolocation.getCurrentPosition(
+      async (position) => {
+        const { latitude, longitude } = position.coords;
+        const result = await sendSOSSMS({
+          contacts,
+          location: { latitude, longitude },
+        });
+
+        if (result.success) {
+          toast({
+            title: "SOS Alert Sent",
+            description: result.message,
+          });
+        } else {
+          toast({
+            variant: "destructive",
+            title: "SOS Failed",
+            description: result.message,
+          });
+        }
+        setIsSending(false);
+      },
+      async (error) => {
+        console.error("Error getting location for SOS:", error);
+        // Still send SOS without location
+        const result = await sendSOSSMS({ contacts, location: null });
+         if (result.success) {
+          toast({
+            title: "SOS Alert Sent",
+            description: "Location could not be determined, but alert was sent.",
+          });
+        } else {
+          toast({
+            variant: "destructive",
+            title: "SOS Failed",
+            description: result.message,
+          });
+        }
+        setIsSending(false);
+      },
+      { enableHighAccuracy: true }
+    );
+  };
 
   return (
     <Card className="overflow-hidden shadow-lg">
@@ -23,8 +86,10 @@ export default function SOSPanel() {
           <Button
             aria-label="Send SOS Alert"
             className="relative w-full h-full rounded-full bg-primary hover:bg-primary/90 text-primary-foreground text-4xl font-bold shadow-2xl transition-transform duration-300 hover:scale-105"
+            onClick={handleSOS}
+            disabled={isSending}
           >
-            SOS
+            {isSending ? <Loader2 className="animate-spin" /> : 'SOS'}
           </Button>
         </div>
         <div className="space-y-2">
