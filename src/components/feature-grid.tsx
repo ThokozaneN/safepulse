@@ -1,5 +1,5 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Users, Timer, MapPin, Siren, Wifi, HeartPulse } from "lucide-react";
+import { Users, Timer, MapPin, Siren, Wifi, HeartPulse, LifeBuoy } from "lucide-react";
 import Link from "next/link";
 
 const features = [
@@ -38,6 +38,12 @@ const features = [
     title: "Community Mode",
     description: "Alert nearby users for help.",
     href: "/community",
+  },
+   {
+    icon: LifeBuoy,
+    title: "Resource Hub",
+    description: "Find helplines and resources.",
+    href: "/resources",
   },
 ];
 
