@@ -92,7 +92,7 @@ export default function LiveLocationPage() {
             <CardHeader>
               <CardTitle>Live Location</CardTitle>
               <CardDescription>
-                Your real-time location coordinates. This page will continuously update your position.
+                Your real-time location. This page will continuously update your position.
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-6">
@@ -111,14 +111,15 @@ export default function LiveLocationPage() {
               )}
               {location && (
                 <div className="space-y-4">
-                    <div className="p-4 border rounded-lg bg-muted/20">
-                        <div className="flex items-center text-lg">
-                            <MapPin className="w-6 h-6 mr-3 text-primary" />
-                            <div className="flex flex-col">
-                                <span className="font-semibold">Latitude: {location.latitude.toFixed(6)}</span>
-                                <span className="font-semibold">Longitude: {location.longitude.toFixed(6)}</span>
-                            </div>
-                        </div>
+                    <div className="aspect-video w-full bg-muted rounded-lg overflow-hidden">
+                        <iframe
+                            width="100%"
+                            height="100%"
+                            style={{ border: 0 }}
+                            loading="lazy"
+                            allowFullScreen
+                            src={`https://www.google.com/maps/embed/v1/view?key=${process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY}&center=${location.latitude},${location.longitude}&zoom=15`}>
+                        </iframe>
                     </div>
                   <div className="space-y-2">
                     <p className="text-sm text-muted-foreground">
