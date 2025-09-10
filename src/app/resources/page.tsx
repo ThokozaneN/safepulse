@@ -1,7 +1,7 @@
 // src/app/resources/page.tsx
 import PageHeader from "@/components/page-header";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
-import { LifeBuoy, Phone, Shield, Ambulance, HeartHand } from 'lucide-react';
+import { LifeBuoy, Phone, Shield, Ambulance, HeartHandshake } from 'lucide-react';
 import {
   Accordion,
   AccordionContent,
@@ -29,7 +29,7 @@ const resources = [
     },
     {
         category: "GBV & Support Helplines",
-        icon: HeartHand,
+        icon: HeartHandshake,
         items: [
             { name: "GBV Command Centre", number: "0800 150 150" },
             { name: "SADAG Mental Health Line", number: "011 234 4837" },
