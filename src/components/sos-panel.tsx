@@ -1,11 +1,19 @@
+
 "use client";
 
+import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { useSettings } from "@/hooks/use-settings";
 
 export default function SOSPanel() {
   const { settings } = useSettings();
+  const [isClient, setIsClient] = useState(false);
+
+  useEffect(() => {
+    setIsClient(true);
+  }, []);
+
   return (
     <Card className="overflow-hidden shadow-lg">
       <CardContent className="p-6 md:p-8 text-center space-y-6 bg-card">
@@ -21,7 +29,8 @@ export default function SOSPanel() {
         </div>
         <div className="space-y-2">
           <p className="text-muted-foreground">
-            In an emergency, press the button above { !settings.backgroundListening && ' or use your voice' }.
+            In an emergency, press the button above
+            {isClient && !settings.backgroundListening ? ' or use your voice' : ''}.
           </p>
         </div>
       </CardContent>
