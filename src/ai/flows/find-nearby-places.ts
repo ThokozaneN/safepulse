@@ -1,4 +1,4 @@
-// src/ai/flows/find-nearby-places.ts
+
 'use server';
 /**
  * @fileOverview Implements a flow to find nearby places using Google Maps.
@@ -15,10 +15,10 @@ import { z } from 'genkit';
 const FindNearbyPlacesInputSchema = z.object({
   latitude: z.number().describe('The latitude of the user.'),
   longitude: z.number().describe('The longitude of the user.'),
-  placeType: z.string().describe('The type of place to search for (e.g., hospital, police).'),
+  placeType: z.string().describe('A comma-separated string of place types to search for (e.g., hospital,police).'),
   radius: z.number().describe('The search radius in meters.'),
 });
-type FindNearbyPlacesInput = z.infer<typeof FindNearbyPlacesInputSchema>;
+export type FindNearbyPlacesInput = z.infer<typeof FindNearbyPlacesInputSchema>;
 
 const PlaceSchema = z.object({
   name: z.string().describe('The name of the place.'),
@@ -28,10 +28,12 @@ const PlaceSchema = z.object({
 });
 type Place = z.infer<typeof PlaceSchema>;
 
+
 const FindNearbyPlacesOutputSchema = z.object({
   places: z.array(PlaceSchema).describe('A list of nearby places.'),
 });
-type FindNearbyPlacesOutput = z.infer<typeof FindNearbyPlacesOutputSchema>;
+export type FindNearbyPlacesOutput = z.infer<typeof FindNearbyPlacesOutputSchema>;
+
 
 export async function findNearbyPlaces(
   input: FindNearbyPlacesInput
@@ -51,27 +53,41 @@ const findNearbyPlacesFlow = ai.defineFlow(
       throw new Error("Google Maps API key is not configured.");
     }
     
-    const url = `https://maps.googleapis.com/maps/api/place/nearbysearch/json?location=${input.latitude},${input.longitude}&radius=${input.radius}&type=${input.placeType}&key=${apiKey}`;
+    const placeTypes = input.placeType.split(',');
+    let allPlaces: Place[] = [];
 
-    try {
-      const response = await fetch(url);
-      const data = await response.json();
+    for (const placeType of placeTypes) {
+        const url = `https://maps.googleapis.com/maps/api/place/nearbysearch/json?location=${input.latitude},${input.longitude}&radius=${input.radius}&type=${placeType.trim()}&key=${apiKey}`;
 
-      if (data.status !== 'OK') {
-        throw new Error(`Google Places API Error: ${data.status} - ${data.error_message || ''}`);
-      }
+        try {
+            const response = await fetch(url);
+            const data = await response.json();
 
-      const places = data.results.map((result: any) => ({
-        name: result.name,
-        address: result.vicinity,
-        latitude: result.geometry.location.lat,
-        longitude: result.geometry.location.lng,
-      }));
+            if (data.status !== 'OK' && data.status !== 'ZERO_RESULTS') {
+                console.warn(`Google Places API Error for type ${placeType}: ${data.status} - ${data.error_message || ''}`);
+                continue; // Continue to next type if one fails
+            }
 
-      return { places };
-    } catch (error) {
-      console.error("Failed to fetch from Google Places API", error);
-      throw new Error("Could not retrieve nearby places.");
+            if (data.results) {
+                 const places = data.results.map((result: any) => ({
+                    name: result.name,
+                    address: result.vicinity,
+                    latitude: result.geometry.location.lat,
+                    longitude: result.geometry.location.lng,
+                }));
+                allPlaces = allPlaces.concat(places);
+            }
+        } catch (error) {
+            console.error(`Failed to fetch from Google Places API for type ${placeType}`, error);
+            // Decide if one failure should cause the whole flow to fail
+        }
     }
+    
+    if (allPlaces.length === 0) {
+        // You might want to handle this case specifically, maybe not as an error
+        console.log("No nearby places found for the given types.");
+    }
+
+    return { places: allPlaces };
   }
 );
