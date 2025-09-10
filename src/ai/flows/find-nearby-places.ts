@@ -18,20 +18,20 @@ const FindNearbyPlacesInputSchema = z.object({
   placeType: z.string().describe('The type of place to search for (e.g., hospital, police).'),
   radius: z.number().describe('The search radius in meters.'),
 });
-export type FindNearbyPlacesInput = z.infer<typeof FindNearbyPlacesInputSchema>;
+type FindNearbyPlacesInput = z.infer<typeof FindNearbyPlacesInputSchema>;
 
-export const PlaceSchema = z.object({
+const PlaceSchema = z.object({
   name: z.string().describe('The name of the place.'),
   address: z.string().describe('The address of the place.'),
   latitude: z.number().describe('The latitude of the place.'),
   longitude: z.number().describe('The longitude of the place.'),
 });
-export type Place = z.infer<typeof PlaceSchema>;
+type Place = z.infer<typeof PlaceSchema>;
 
 const FindNearbyPlacesOutputSchema = z.object({
   places: z.array(PlaceSchema).describe('A list of nearby places.'),
 });
-export type FindNearbyPlacesOutput = z.infer<typeof FindNearbyPlacesOutputSchema>;
+type FindNearbyPlacesOutput = z.infer<typeof FindNearbyPlacesOutputSchema>;
 
 export async function findNearbyPlaces(
   input: FindNearbyPlacesInput
