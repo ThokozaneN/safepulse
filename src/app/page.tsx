@@ -2,6 +2,7 @@ import PageHeader from "@/components/page-header";
 import SOSPanel from "@/components/sos-panel";
 import FeatureGrid from "@/components/feature-grid";
 import VoiceSOS from "@/components/voice-sos";
+import EmergencyMap from "@/components/emergency-map";
 
 export default function Home() {
   return (
@@ -10,6 +11,7 @@ export default function Home() {
       <main className="flex-grow container mx-auto px-4 py-8">
         <div className="max-w-lg mx-auto space-y-12">
           <SOSPanel />
+          <EmergencyMap />
           <FeatureGrid />
         </div>
       </main>
