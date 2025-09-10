@@ -20,18 +20,28 @@ interface ContactsContextType {
 
 const ContactsContext = createContext<ContactsContextType | undefined>(undefined);
 
+const defaultContact: Contact = {
+  id: 'saps-default',
+  name: 'South African Police Service (SAPS)',
+  phone: '10111',
+};
+
 export const ContactsProvider = ({ children }: { children: ReactNode }) => {
   const [contacts, setContacts] = useState<Contact[]>([]);
 
    useEffect(() => {
     try {
       const item = window.localStorage.getItem('safepulse-contacts');
-      if (item) {
-        setContacts(JSON.parse(item));
+      const savedContacts = item ? JSON.parse(item) : null;
+      if (savedContacts && savedContacts.length > 0) {
+        setContacts(savedContacts);
+      } else {
+        // If no contacts are saved, add the default one.
+        setContacts([defaultContact]);
       }
     } catch (error) {
       console.error("Failed to load contacts from local storage", error);
-      setContacts([]);
+      setContacts([defaultContact]); // Set default on error as well
     }
   }, []);
 
