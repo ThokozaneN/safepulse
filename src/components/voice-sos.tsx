@@ -29,6 +29,11 @@ export default function VoiceSOS() {
   const audioChunksRef: RefObject<Blob[]> = useRef([]);
   const { toast } = useToast();
   const { settings } = useSettings();
+  const [isClient, setIsClient] = useState(false);
+
+  useEffect(() => {
+    setIsClient(true);
+  }, []);
 
   const handleStartRecording = async () => {
     try {
@@ -100,6 +105,10 @@ export default function VoiceSOS() {
       handleStartRecording();
     }
   };
+
+  if (!isClient) {
+    return null;
+  }
   
   if (settings.backgroundListening) {
     return <AlwaysOn />;
