@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Volume2, VolumeX, AlertTriangle } from 'lucide-react';
 import { Slider } from "@/components/ui/slider";
 import { Label } from "@/components/ui/label";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 
 export default function SirenPage() {
   const [isPlaying, setIsPlaying] = useState(false);
