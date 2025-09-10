@@ -8,7 +8,7 @@ export default function Home() {
     <div className="flex flex-col min-h-screen bg-background dark:bg-background">
       <PageHeader />
       <main className="flex-grow container mx-auto px-4 py-8">
-        <div className="max-w-md mx-auto space-y-8">
+        <div className="max-w-lg mx-auto space-y-12">
           <SOSPanel />
           <FeatureGrid />
         </div>

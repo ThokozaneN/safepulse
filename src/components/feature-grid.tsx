@@ -32,20 +32,22 @@ const features = [
 export default function FeatureGrid() {
   return (
     <div>
-      <h2 className="text-2xl font-bold mb-4 text-center text-foreground/80">
+      <h2 className="text-2xl font-bold mb-6 text-center text-foreground/90">
         Your Safety Toolkit
       </h2>
       <div className="grid grid-cols-2 gap-4">
         {features.map((feature, index) => (
-          <Link href={feature.href} key={index}>
+          <Link href={feature.href} key={index} className="rounded-lg focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2">
             <Card
-              className="bg-card/80 dark:bg-card/50 hover:bg-card transition-colors duration-300 h-full"
+              className="bg-card/80 dark:bg-card/50 hover:bg-accent/50 dark:hover:bg-accent/20 transition-colors duration-200 h-full shadow-sm"
             >
               <CardHeader className="flex flex-col items-center justify-center text-center p-4">
-                <feature.icon className="w-8 h-8 mb-2 text-primary" />
-                <CardTitle className="text-base font-semibold">{feature.title}</CardTitle>
+                <div className="p-3 bg-primary/10 rounded-full mb-3">
+                  <feature.icon className="w-6 h-6 text-primary" />
+                </div>
+                <CardTitle className="text-base font-bold">{feature.title}</CardTitle>
               </CardHeader>
-              <CardContent className="text-center text-xs text-muted-foreground p-4 pt-0">
+              <CardContent className="text-center text-sm text-muted-foreground p-4 pt-0">
                 <p>{feature.description}</p>
               </CardContent>
             </Card>

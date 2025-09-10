@@ -3,12 +3,12 @@
 
 import { useState } from "react";
 import PageHeader from "@/components/page-header";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useContacts, type Contact } from "@/hooks/use-contacts";
-import { Plus, Trash2, Edit, X, Check, Phone } from "lucide-react";
+import { Plus, Trash2, Edit, X, Check, Phone, User } from "lucide-react";
 import {
   Dialog,
   DialogContent,
@@ -44,7 +44,7 @@ export default function EmergencyContactsPage() {
     <div className="flex flex-col min-h-screen bg-background dark:bg-background">
       <PageHeader />
       <main className="flex-grow container mx-auto px-4 py-8">
-        <div className="max-w-2xl mx-auto">
+        <div className="max-w-2xl mx-auto space-y-8">
           <Card>
             <CardHeader>
               <CardTitle>Emergency Contacts</CardTitle>
@@ -58,16 +58,18 @@ export default function EmergencyContactsPage() {
                   {contacts.map((contact) => (
                     <li
                       key={contact.id}
-                      className="flex items-center justify-between p-3 bg-muted/30 rounded-lg"
+                      className="flex items-center justify-between p-4 bg-secondary/50 rounded-xl"
                     >
-                      <div className="flex items-center gap-3">
-                        <Phone className="w-5 h-5 text-primary" />
+                      <div className="flex items-center gap-4">
+                        <div className="p-3 bg-background rounded-full">
+                          <User className="w-5 h-5 text-primary" />
+                        </div>
                         <div>
                           <p className="font-semibold">{contact.name}</p>
-                          <p className="text-sm text-muted-foreground">{contact.phone}</p>
+                          <p className="text-sm text-muted-foreground flex items-center gap-1.5"><Phone className="w-3 h-3" /> {contact.phone}</p>
                         </div>
                       </div>
-                      <div className="flex items-center gap-2">
+                      <div className="flex items-center gap-1">
                         <Dialog>
                           <DialogTrigger asChild>
                             <Button variant="ghost" size="icon" onClick={() => setEditingContact(contact)}>
@@ -125,34 +127,36 @@ export default function EmergencyContactsPage() {
                 </p>
               )}
             </CardContent>
-            <CardFooter className="border-t pt-6">
-               <div className="w-full space-y-4">
-                    <h3 className="text-lg font-medium">Add New Contact</h3>
-                    <div className="space-y-2">
-                        <Label htmlFor="new-name">Name</Label>
-                        <Input
-                            id="new-name"
-                            value={newContactName}
-                            onChange={(e) => setNewContactName(e.target.value)}
-                            placeholder="e.g., Jane Doe"
-                        />
-                    </div>
-                    <div className="space-y-2">
-                        <Label htmlFor="new-phone">Phone Number</Label>
-                        <Input
-                            id="new-phone"
-                            type="tel"
-                            value={newContactPhone}
-                            onChange={(e) => setNewContactPhone(e.target.value)}
-                            placeholder="e.g., 123-456-7890"
-                        />
-                    </div>
-                    <Button onClick={handleAddContact} className="w-full">
-                        <Plus className="mr-2 h-4 w-4" />
-                        Add Contact
-                    </Button>
-               </div>
-            </CardFooter>
+          </Card>
+          <Card>
+             <CardHeader>
+                <CardTitle>Add New Contact</CardTitle>
+             </CardHeader>
+             <CardContent className="space-y-4">
+                <div className="space-y-2">
+                    <Label htmlFor="new-name">Name</Label>
+                    <Input
+                        id="new-name"
+                        value={newContactName}
+                        onChange={(e) => setNewContactName(e.target.value)}
+                        placeholder="e.g., Jane Doe"
+                    />
+                </div>
+                <div className="space-y-2">
+                    <Label htmlFor="new-phone">Phone Number</Label>
+                    <Input
+                        id="new-phone"
+                        type="tel"
+                        value={newContactPhone}
+                        onChange={(e) => setNewContactPhone(e.target.value)}
+                        placeholder="e.g., 123-456-7890"
+                    />
+                </div>
+                <Button onClick={handleAddContact} className="w-full">
+                    <Plus className="mr-2 h-4 w-4" />
+                    Add Contact
+                </Button>
+             </CardContent>
           </Card>
         </div>
       </main>
