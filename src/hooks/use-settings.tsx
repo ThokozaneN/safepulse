@@ -6,6 +6,7 @@ import React, { createContext, useContext, useState, useEffect, ReactNode } from
 interface Settings {
   backgroundListening: boolean;
   keyword: string;
+  pin: string;
 }
 
 interface SettingsContextType {
@@ -16,6 +17,7 @@ interface SettingsContextType {
 const defaultSettings: Settings = {
   backgroundListening: false,
   keyword: 'help',
+  pin: '',
 };
 
 const SettingsContext = createContext<SettingsContextType>({

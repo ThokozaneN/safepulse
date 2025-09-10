@@ -1,5 +1,5 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Users, Timer, MapPin, ShieldAlert } from "lucide-react";
+import { Users, Timer, MapPin, Siren } from "lucide-react";
 import Link from "next/link";
 
 const features = [
@@ -13,7 +13,7 @@ const features = [
     icon: Timer,
     title: "Scheduled Check-in",
     description: "Set timers for your safety.",
-    href: "#",
+    href: "/scheduled-checkin",
   },
   {
     icon: MapPin,
@@ -22,10 +22,10 @@ const features = [
     href: "/live-location",
   },
   {
-    icon: ShieldAlert,
-    title: "Community Alerts",
-    description: "Get help from nearby users.",
-    href: "#",
+    icon: Siren,
+    title: "Siren",
+    description: "Attract attention in emergencies.",
+    href: "/siren",
   },
 ];
 
