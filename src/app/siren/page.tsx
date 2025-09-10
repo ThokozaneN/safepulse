@@ -7,6 +7,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { Button } from "@/components/ui/button";
 import { Volume2, VolumeX, AlertTriangle } from 'lucide-react';
 import { Slider } from "@/components/ui/slider";
+import { Label } from "@/components/ui/label";
 
 export default function SirenPage() {
   const [isPlaying, setIsPlaying] = useState(false);
