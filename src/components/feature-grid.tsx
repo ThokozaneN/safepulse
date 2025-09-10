@@ -1,5 +1,5 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Users, Timer, MapPin, Siren, Wifi } from "lucide-react";
+import { Users, Timer, MapPin, Siren, Wifi, HeartPulse } from "lucide-react";
 import Link from "next/link";
 
 const features = [
@@ -20,6 +20,12 @@ const features = [
     title: "Live Location",
     description: "Share your location in real-time.",
     href: "/live-location",
+  },
+   {
+    icon: HeartPulse,
+    title: "Medical Profile",
+    description: "Store vital health information.",
+    href: "/medical-profile",
   },
   {
     icon: Siren,
@@ -59,8 +65,6 @@ export default function FeatureGrid() {
             </Card>
           </Link>
         ))}
-         {/* Placeholder for an additional feature to maintain grid balance */}
-        <div className="rounded-lg bg-transparent"></div>
       </div>
     </div>
   );
